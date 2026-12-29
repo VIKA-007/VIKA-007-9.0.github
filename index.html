@@ -7,13 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-  <!-- ШАПКА С ФОНОВЫМ ВИДЕО -->
   <header class="header">
-    <video class="header__video" autoplay muted loop playsinline poster="">
+    <video class="header__video" autoplay muted loop playsinline>
       <source src="video.mp4" type="video/mp4">
     </video>
     <div class="header__overlay"></div>
@@ -21,15 +20,12 @@
     <nav class="nav">
       <a href="#hero" class="nav__logo">MuzShop</a>
 
-      <!-- Бургер для мобильных -->
       <button class="nav__burger" id="burger" aria-label="Открыть меню">
         <span></span><span></span><span></span>
       </button>
 
-      <!-- Меню -->
       <ul class="nav__list" id="navList">
         <li class="nav__item"><a href="#hero" class="nav__link">Главная</a></li>
-
         <li class="nav__item nav__item--dropdown">
           <a href="#catalog" class="nav__link">Каталог ▾</a>
           <ul class="dropdown">
@@ -39,7 +35,6 @@
             <li><a href="#catalog">Духовые</a></li>
           </ul>
         </li>
-
         <li class="nav__item"><a href="#about" class="nav__link">О нас</a></li>
         <li class="nav__item"><a href="#contact" class="nav__link">Контакты</a></li>
         <li class="nav__item"><a href="#contact" class="nav__link nav__link--cta">Связь с нами</a></li>
@@ -53,38 +48,81 @@
     </div>
   </header>
 
-  <!-- КАТАЛОГ -->
   <section class="section" id="catalog">
     <h2 class="section__title">Каталог инструментов</h2>
     <div class="catalog">
+
+      <!-- КАРТОЧКА 1 -->
       <article class="card">
-        <div class="card__img card__img--guitar"></div>
+        <div class="slider" data-slider>
+          <div class="slider__track">
+            <div class="slider__slide slider__slide--guitar1"></div>
+            <div class="slider__slide slider__slide--guitar2"></div>
+            <div class="slider__slide slider__slide--guitar3"></div>
+          </div>
+          <button class="slider__btn slider__btn--prev" aria-label="Назад">‹</button>
+          <button class="slider__btn slider__btn--next" aria-label="Вперёд">›</button>
+          <div class="slider__dots"></div>
+        </div>
         <h3 class="card__title">Электрогитара Strat</h3>
-        <p class="card__price">61 900 ₽</p>
+        <p class="card__price">35 900 ₽</p>
         <button class="btn btn--small">В корзину</button>
       </article>
+
+      <!-- КАРТОЧКА 2 -->
       <article class="card">
-        <div class="card__img card__img--keys"></div>
+        <div class="slider" data-slider>
+          <div class="slider__track">
+            <div class="slider__slide slider__slide--keys1"></div>
+            <div class="slider__slide slider__slide--keys2"></div>
+            <div class="slider__slide slider__slide--keys3"></div>
+          </div>
+          <button class="slider__btn slider__btn--prev" aria-label="Назад">‹</button>
+          <button class="slider__btn slider__btn--next" aria-label="Вперёд">›</button>
+          <div class="slider__dots"></div>
+        </div>
         <h3 class="card__title">Синтезатор 61 клавиша</h3>
-        <p class="card__price">53 500 ₽</p>
+        <p class="card__price">24 500 ₽</p>
         <button class="btn btn--small">В корзину</button>
       </article>
+
+      <!-- КАРТОЧКА 3 -->
       <article class="card">
-        <div class="card__img card__img--drums"></div>
+        <div class="slider" data-slider>
+          <div class="slider__track">
+            <div class="slider__slide slider__slide--drums1"></div>
+            <div class="slider__slide slider__slide--drums2"></div>
+            <div class="slider__slide slider__slide--drums3"></div>
+          </div>
+          <button class="slider__btn slider__btn--prev" aria-label="Назад">‹</button>
+          <button class="slider__btn slider__btn--next" aria-label="Вперёд">›</button>
+          <div class="slider__dots"></div>
+        </div>
         <h3 class="card__title">Барабанная установка</h3>
-        <p class="card__price">111 000 ₽</p>
+        <p class="card__price">58 000 ₽</p>
         <button class="btn btn--small">В корзину</button>
       </article>
+
+      <!-- КАРТОЧКА 4 -->
       <article class="card">
-        <div class="card__img card__img--sax"></div>
+        <div class="slider" data-slider>
+          <div class="slider__track">
+            <div class="slider__slide slider__slide--sax1"></div>
+            <div class="slider__slide slider__slide--sax2"></div>
+            <div class="slider__slide slider__slide--sax3"></div>
+          </div>
+          <button class="slider__btn slider__btn--prev" aria-label="Назад">‹</button>
+          <button class="slider__btn slider__btn--next" aria-label="Вперёд">›</button>
+          <div class="slider__dots"></div>
+        </div>
         <h3 class="card__title">Саксофон альт</h3>
-        <p class="card__price">700 300 ₽</p>
+        <p class="card__price">42 300 ₽</p>
         <button class="btn btn--small">В корзину</button>
       </article>
+
     </div>
   </section>
 
-  <!-- О НАС -->
   <section class="section section--dark" id="about">
     <h2 class="section__title">О нашем магазине</h2>
     <p class="about__text">
@@ -94,7 +132,6 @@
     </p>
   </section>
 
-  <!-- ФОРМА -->
   <section class="section" id="contact">
     <h2 class="section__title">Свяжитесь с нами</h2>
     <form class="form" id="contactForm" novalidate>
@@ -119,9 +156,9 @@
   </section>
 
   <footer class="footer">
-    <p>© 2026 MuzShop. Все права защищены.</p>
+    <p>© 2024 MuzShop. Все права защищены.</p>
   </footer>
 
-  <script src="main.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
