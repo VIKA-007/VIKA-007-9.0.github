@@ -53,14 +53,21 @@ window.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  /* ========== 4. ОТПРАВКА ФОРМЫ ========== */
+ 
+    /* ========== 4. ОТПРАВКА ФОРМЫ ========== */
   var submitBtn = document.getElementById('submitBtn');
   var btnText   = submitBtn.querySelector('.btn__text');
   var spinner   = submitBtn.querySelector('.btn__spinner');
   var statusEl  = document.getElementById('formStatus');
 
-  // Гарантированно прячем спиннер при загрузке
+  // Гарантированно прячем спиннер при загрузке страницы
   spinner.hidden = true;
+
+  function setLoading(isLoading) {
+    submitBtn.disabled = isLoading;
+    btnText.textContent = isLoading ? 'Отправка...' : 'Отправить';
+    spinner.hidden = !isLoading;
+  }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -83,35 +90,49 @@ window.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-    submitBtn.disabled = true;
-    btnText.textContent = 'Отправка...';
-    spinner.hidden = false;
+    setLoading(true);
+
+    // Таймаут 10 секунд — чтобы не висеть вечно
+    var controller = new AbortController();
+    var timeoutId = setTimeout(function () { controller.abort(); }, 10000);
 
     var formData = new FormData(form);
     formData.append('service', 'muzshop');
 
-    fetch('https://formcarry.com/s/-UcUQKfsG18', {
+    // ВАЖНО: замените на свой реальный ID
+    var FORM_URL = 'https://formspree.io/f/ВАШ_ID_СЕРВИСА';
+
+    fetch(FORM_URL, {
       method: 'POST',
       body: formData,
-      headers: { 'Accept': 'application/json' }
+      headers: { 'Accept': 'application/json' },
+      signal: controller.signal
     })
     .then(function (response) {
-      if (!response.ok) throw new Error('Ошибка: ' + response.status);
+      clearTimeout(timeoutId);
+      if (!response.ok) {
+        throw new Error('HTTP ' + response.status);
+      }
+      return response.json().catch(function () { return {}; });
+    })
+    .then(function () {
       statusEl.textContent = 'Спасибо! Ваше сообщение отправлено.';
       statusEl.classList.add('form__status--success');
       form.reset();
       fields.forEach(function (id) { localStorage.removeItem('muzshop_' + id); });
     })
     .catch(function (err) {
-      console.error(err);
-      statusEl.textContent =
-        'Не удалось отправить сообщение. Попробуйте отправить форму ещё раз.';
+      clearTimeout(timeoutId);
+      console.error('Ошибка отправки формы:', err);
+      if (err.name === 'AbortError') {
+        statusEl.textContent = 'Сервер не отвечает. Попробуйте отправить форму ещё раз.';
+      } else {
+        statusEl.textContent = 'Не удалось отправить сообщение. Попробуйте отправить форму ещё раз.';
+      }
       statusEl.classList.add('form__status--error');
     })
     .finally(function () {
-      submitBtn.disabled = false;
-      btnText.textContent = 'Отправить';
-      spinner.hidden = true;   // <-- спиннер гаснет всегда
+      setLoading(false);   // <-- спиннер гаснет ВСЕГДА
     });
   });
 
