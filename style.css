@@ -368,3 +368,19 @@ a { text-decoration: none; color: inherit; }
   .catalog { grid-template-columns: repeat(4, 1fr); }
   .section__title { font-size: 2rem; }
 }
+
+/* Картинки в слайдере */
+.slider__slide {
+  object-fit: cover;
+  width: 100%;
+  display: block;
+}
+
+/* На всякий случай — контейнер слайдера фиксированной высоты */
+.slider {
+  height: 170px;
+}
+
+.slider__track {
+  height: 100%;
+}
