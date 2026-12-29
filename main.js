@@ -53,20 +53,16 @@ window.addEventListener('DOMContentLoaded', function () {
     });
   });
 
- 
+
+
     /* ========== 4. ОТПРАВКА ФОРМЫ ========== */
   var submitBtn = document.getElementById('submitBtn');
   var btnText   = submitBtn.querySelector('.btn__text');
-  var spinner   = submitBtn.querySelector('.btn__spinner');
   var statusEl  = document.getElementById('formStatus');
-
-  // Гарантированно прячем спиннер при загрузке страницы
-  spinner.hidden = true;
 
   function setLoading(isLoading) {
     submitBtn.disabled = isLoading;
     btnText.textContent = isLoading ? 'Отправка...' : 'Отправить';
-    spinner.hidden = !isLoading;
   }
 
   form.addEventListener('submit', function (e) {
@@ -92,15 +88,13 @@ window.addEventListener('DOMContentLoaded', function () {
 
     setLoading(true);
 
-    // Таймаут 10 секунд — чтобы не висеть вечно
     var controller = new AbortController();
     var timeoutId = setTimeout(function () { controller.abort(); }, 10000);
 
     var formData = new FormData(form);
     formData.append('service', 'muzshop');
 
-    // ВАЖНО: замените на свой реальный ID
-    var FORM_URL = 'https://formspree.io/f/ВАШ_ID_СЕРВИСА';
+    var FORM_URL = 'https://formcarry.com/s/-UcUQKfsG18';
 
     fetch(FORM_URL, {
       method: 'POST',
@@ -110,9 +104,7 @@ window.addEventListener('DOMContentLoaded', function () {
     })
     .then(function (response) {
       clearTimeout(timeoutId);
-      if (!response.ok) {
-        throw new Error('HTTP ' + response.status);
-      }
+      if (!response.ok) throw new Error('HTTP ' + response.status);
       return response.json().catch(function () { return {}; });
     })
     .then(function () {
@@ -132,9 +124,10 @@ window.addEventListener('DOMContentLoaded', function () {
       statusEl.classList.add('form__status--error');
     })
     .finally(function () {
-      setLoading(false);   // <-- спиннер гаснет ВСЕГДА
+      setLoading(false);
     });
   });
+ 
 
   /* ========== 5. АНИМАЦИЯ КАРТОЧЕК НА RAF ========== */
   var cards = document.querySelectorAll('.card');
