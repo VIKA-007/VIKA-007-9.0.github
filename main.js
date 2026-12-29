@@ -2,9 +2,7 @@
 
 window.addEventListener('DOMContentLoaded', function () {
 
-  /* =========================================================
-     1. МОБИЛЬНОЕ МЕНЮ (анимация через CSS-transition + класс)
-     ========================================================= */
+  /* ========== 1. МОБИЛЬНОЕ МЕНЮ ========== */
   var burger = document.getElementById('burger');
   var navList = document.getElementById('navList');
 
@@ -14,7 +12,6 @@ window.addEventListener('DOMContentLoaded', function () {
     burger.setAttribute('aria-label', isOpen ? 'Закрыть меню' : 'Открыть меню');
   });
 
-  // Закрытие мобильного меню при клике по ссылке
   navList.addEventListener('click', function (e) {
     if (e.target.tagName === 'A' && navList.classList.contains('is-open')) {
       navList.classList.remove('is-open');
@@ -22,9 +19,7 @@ window.addEventListener('DOMContentLoaded', function () {
     }
   });
 
-  /* =========================================================
-     2. ПЛАВНАЯ ПРОКРУТКА ПО ЯКОРЯМ + HISTORY API
-     ========================================================= */
+  /* ========== 2. ЯКОРЯ + HISTORY API ========== */
   document.querySelectorAll('a[href^="#"]').forEach(function (link) {
     link.addEventListener('click', function (e) {
       var href = link.getAttribute('href');
@@ -39,16 +34,13 @@ window.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  // Кнопка «Назад» браузера корректно скроллит к секции
   window.addEventListener('popstate', function (e) {
     var hash = (e.state && e.state.hash) || window.location.hash || '#hero';
     var target = document.querySelector(hash);
     if (target) target.scrollIntoView({ behavior: 'smooth' });
   });
 
-  /* =========================================================
-     3. СОХРАНЕНИЕ ПОЛЕЙ ФОРМЫ В LOCALSTORAGE
-     ========================================================= */
+  /* ========== 3. LOCALSTORAGE ДЛЯ ФОРМЫ ========== */
   var form = document.getElementById('contactForm');
   var fields = ['name', 'email', 'message'];
 
@@ -56,24 +48,23 @@ window.addEventListener('DOMContentLoaded', function () {
     var el = document.getElementById(id);
     var saved = localStorage.getItem('muzshop_' + id);
     if (saved !== null) el.value = saved;
-
     el.addEventListener('input', function () {
       localStorage.setItem('muzshop_' + id, el.value);
     });
   });
 
-  /* =========================================================
-     4. ОТПРАВКА ФОРМЫ ЧЕРЕЗ FETCH БЕЗ ПЕРЕЗАГРУЗКИ
-     ========================================================= */
+  /* ========== 4. ОТПРАВКА ФОРМЫ ========== */
   var submitBtn = document.getElementById('submitBtn');
   var btnText   = submitBtn.querySelector('.btn__text');
   var spinner   = submitBtn.querySelector('.btn__spinner');
   var statusEl  = document.getElementById('formStatus');
 
+  // Гарантированно прячем спиннер при загрузке
+  spinner.hidden = true;
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
 
-    // Простая валидация
     var name    = document.getElementById('name').value.trim();
     var email   = document.getElementById('email').value.trim();
     var message = document.getElementById('message').value.trim();
@@ -92,7 +83,6 @@ window.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-    // Блокировка кнопки + спиннер
     submitBtn.disabled = true;
     btnText.textContent = 'Отправка...';
     spinner.hidden = false;
@@ -100,14 +90,13 @@ window.addEventListener('DOMContentLoaded', function () {
     var formData = new FormData(form);
     formData.append('service', 'muzshop');
 
-    // Отправка на сервис форм (пример Formspree; замените на свой из заданий)
-    fetch('https://formcarry.com/s/-UcUQKfsG18', {
+    fetch('https://formspree.io/f/ВАШ_ID_СЕРВИСА', {
       method: 'POST',
       body: formData,
       headers: { 'Accept': 'application/json' }
     })
     .then(function (response) {
-      if (!response.ok) throw new Error('Сетевая ошибка: ' + response.status);
+      if (!response.ok) throw new Error('Ошибка: ' + response.status);
       statusEl.textContent = 'Спасибо! Ваше сообщение отправлено.';
       statusEl.classList.add('form__status--success');
       form.reset();
@@ -120,16 +109,13 @@ window.addEventListener('DOMContentLoaded', function () {
       statusEl.classList.add('form__status--error');
     })
     .finally(function () {
-      // Разблокировка кнопки + скрытие спиннера
       submitBtn.disabled = false;
       btnText.textContent = 'Отправить';
-      spinner.hidden = true;
+      spinner.hidden = true;   // <-- спиннер гаснет всегда
     });
   });
 
-  /* =========================================================
-     5. АНИМАЦИЯ ПОЯВЛЕНИЯ КАТАЛОГА НА REQUESTANIMATIONFRAME
-     ========================================================= */
+  /* ========== 5. АНИМАЦИЯ КАРТОЧЕК НА RAF ========== */
   var cards = document.querySelectorAll('.card');
 
   function animateCards() {
@@ -143,18 +129,12 @@ window.addEventListener('DOMContentLoaded', function () {
         var progress = Math.min((timestamp - start) / 500, 1);
         card.style.opacity = String(progress);
         card.style.transform = 'translateY(' + (30 * (1 - progress)) + 'px)';
-        if (progress < 1) {
-          window.requestAnimationFrame(step);
-        }
+        if (progress < 1) window.requestAnimationFrame(step);
       }
-
-      setTimeout(function () {
-        window.requestAnimationFrame(step);
-      }, i * 120);
+      setTimeout(function () { window.requestAnimationFrame(step); }, i * 120);
     });
   }
 
-  // Запуск анимации при первом появлении секции каталога
   var catalogSection = document.getElementById('catalog');
   var animated = false;
 
@@ -172,5 +152,52 @@ window.addEventListener('DOMContentLoaded', function () {
   } else {
     animateCards();
   }
+
+  /* ========== 6. СЛАЙДЕРЫ В КАРТОЧКАХ ========== */
+  document.querySelectorAll('[data-slider]').forEach(function (slider) {
+    var track  = slider.querySelector('.slider__track');
+    var slides = slider.querySelectorAll('.slider__slide');
+    var prev   = slider.querySelector('.slider__btn--prev');
+    var next   = slider.querySelector('.slider__btn--next');
+    var dotsEl = slider.querySelector('.slider__dots');
+    var index  = 0;
+    var total  = slides.length;
+
+    // Создаём точки-индикаторы
+    for (var i = 0; i < total; i++) {
+      var dot = document.createElement('button');
+      dot.className = 'slider__dot' + (i === 0 ? ' is-active' : '');
+      dot.setAttribute('aria-label', 'Слайд ' + (i + 1));
+      dot.dataset.index = i;
+      dotsEl.appendChild(dot);
+    }
+    var dots = dotsEl.querySelectorAll('.slider__dot');
+
+    function goTo(newIndex) {
+      index = (newIndex + total) % total;
+      track.style.transform = 'translateX(' + (-index * 100) + '%)';
+      dots.forEach(function (d, i) {
+        d.classList.toggle('is-active', i === index);
+      });
+    }
+
+    prev.addEventListener('click', function () { goTo(index - 1); });
+    next.addEventListener('click', function () { goTo(index + 1); });
+    dotsEl.addEventListener('click', function (e) {
+      if (e.target.classList.contains('slider__dot')) {
+        goTo(Number(e.target.dataset.index));
+      }
+    });
+
+    // Свайп на мобильных
+    var touchStartX = 0;
+    slider.addEventListener('touchstart', function (e) {
+      touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    slider.addEventListener('touchend', function (e) {
+      var diff = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(diff) > 40) goTo(diff < 0 ? index + 1 : index - 1);
+    }, { passive: true });
+  });
 
 });
