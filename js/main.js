@@ -90,7 +90,7 @@ window.addEventListener('DOMContentLoaded', function () {
     var formData = new FormData(form);
     formData.append('service', 'muzshop');
 
-    fetch('https://formspree.io/f/ВАШ_ID_СЕРВИСА', {
+    fetch('https://formcarry.com/s/-UcUQKfsG18', {
       method: 'POST',
       body: formData,
       headers: { 'Accept': 'application/json' }
